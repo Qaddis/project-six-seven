@@ -5,13 +5,13 @@ from dataclasses import dataclass
 from ..common.care import valid_number
 from ..common.event_process import EventProcess
 from ..common.protocol import (
-    ARCHIVE,
-    ARCHIVE_PUT,
-    ARCHIVE_STORED,
     CARE_BEGIN,
     CARE_RESULT,
     CONTROLLER,
     CYCLE_START,
+    PASSPORT,
+    PASSPORT_BUILD,
+    PASSPORT_DONE,
     IRRIGATION_REQUEST,
     PRODUCT_REPLY,
     PROFILE_ADD,
@@ -26,6 +26,8 @@ from ..common.protocol import (
     request_key,
 )
 
+from .cycle import cycle_summary
+
 COMMON_FIELDS = ("session_id", "request_id", "tick")
 
 
@@ -36,7 +38,6 @@ class PendingCareRequest:
     litres: int | float | None = None
     profile: dict | None = None
     stage: str = "profile"
-    archive_summary: dict | None = None
 
 
 class StarterController(EventProcess):
@@ -57,7 +58,7 @@ class StarterController(EventProcess):
 
         if operation == PROFILE_RESULT:
             self._profile_result(fields, data)
-        elif operation in (CARE_RESULT, ARCHIVE_STORED):
+        elif operation in (CARE_RESULT, PASSPORT_DONE):
             self._handle_confirmation(operation, fields, data)
         else:
             self._handle_command(operation, fields, data)
@@ -71,8 +72,13 @@ class StarterController(EventProcess):
 
         if operation == CARE_RESULT and pending.stage == "care":
             self._care_result(fields, data)
-        elif operation == ARCHIVE_STORED and pending.stage == "archive":
-            self._complete(fields, passport=data["passport"], **pending.archive_summary)
+        elif operation == PASSPORT_DONE and pending.stage == "passport":
+            details = dict(data.get("summary") or {})
+
+            if "passport" in data:
+                details["passport"] = data["passport"]
+
+            self._complete(fields, data.get("reason"), **details)
 
     def _handle_command(self, operation, fields, data):
         """Вернуть сохранённый ответ на повтор или передать новую команду дальше"""
@@ -162,7 +168,7 @@ class StarterController(EventProcess):
         self.emit(SIMULATOR, CARE_BEGIN, {**request, "profile": pending.profile})
 
     def _care_result(self, fields, data):
-        """Собрать факты симулятора, ответить на ручной запрос или отправить паспорт полного цикла в архив."""
+        """Ответить на ручной запрос или передать факты сборщику паспорта"""
         if data["reason"] is not None:
             self._complete(fields, data["reason"])
             return
@@ -171,22 +177,15 @@ class StarterController(EventProcess):
         pending = self.pending
         profile = pending.profile
 
-        summary = {
-            "profile_name": profile["name"],
-            "steps": steps,
-            "water_l": data["water_l"],
-            "consumed_l": sum(
-                (row["action"] or {}).get("actual_litres", 0) for row in steps
-            ),
-        }
-
-        if "cycle_id" in data:
-            summary["cycle_id"] = data["cycle_id"]
-
         if pending.command == IRRIGATION_REQUEST:
+            summary = cycle_summary(
+                profile["name"], steps, data["water_l"], data.get("cycle_id")
+            )
+
             irrigation = next(
                 (row for row in steps if row["step"] == "irrigation"), None
             )
+
             reason = (
                 "missing_irrigation_result"
                 if irrigation is None
@@ -196,35 +195,18 @@ class StarterController(EventProcess):
             self._complete(fields, reason, **summary)
             return
 
-        reason = next(
-            (row["reason"] for row in steps if row["status"] == "refused"), None
-        )
+        pending.stage = "passport"
 
-        steps_in_order = [row["step"] for row in steps] == profile["ordered_steps"]
-        steps_confirmed = all(
-            row["step_index"] == index
-            and (
-                row["status"] == "skipped"
-                or (row["status"] == "confirmed" and row["action"]["accepted"])
-            )
-            for index, row in enumerate(steps)
-        )
-
-        if not steps_in_order or not steps_confirmed:
-            self._complete(fields, reason or "incomplete_cycle", **summary)
-            return
-
-        passport = {
-            "session_id": fields["session_id"],
-            "finished_tick": fields["tick"],
-            **summary,
-        }
-        # Пульт получит итог цикла после отдельного подтверждения записи в архиве.
-        pending.archive_summary, pending.stage = summary, "archive"
         self.emit(
-            ARCHIVE,
-            ARCHIVE_PUT,
-            {**fields, "cycle_id": data["cycle_id"], "passport": passport},
+            PASSPORT,
+            PASSPORT_BUILD,
+            {
+                **fields,
+                "cycle_id": data["cycle_id"],
+                "profile": profile,
+                "steps": steps,
+                "water_l": data["water_l"],
+            },
         )
 
     def _complete(self, fields, reason=None, **summary):
