@@ -60,7 +60,7 @@ class PassportBuilder(EventProcess):
             )
             return
 
-        summary = cycle_summary(profile["name"], steps, data.get("water_1"), cycle_id)
+        summary = cycle_summary(profile["name"], steps, data.get("water_l"), cycle_id)
         reason = cycle_refusal(profile, steps)
 
         if reason is not None:

@@ -1,4 +1,4 @@
-def cycle_summary(profile_name, steps, water_1, cycle_id=None):
+def cycle_summary(profile_name, steps, water_l, cycle_id=None):
     consumed = 0
 
     for row in steps:
@@ -13,8 +13,8 @@ def cycle_summary(profile_name, steps, water_1, cycle_id=None):
         summary = {
             "profile_name": profile_name,
             "steps": steps,
-            "water_1": water_1,
-            "consumed_1": consumed,
+            "water_l": water_l,
+            "consumed_l": consumed,
         }
 
         if cycle_id is not None:
@@ -31,7 +31,7 @@ def cycle_refusal(profile, steps):
         (row.get("reason") for row in steps if row.get("status") == "refused"), None
     )
 
-    in_order = [row.get("reason") for row in steps] == profile["ordered_steps"]
+    in_order = [row.get("step") for row in steps] == profile["ordered_steps"]
     confirmed = all(
         row.get("step_index") == index
         and (
