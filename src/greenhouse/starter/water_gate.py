@@ -15,7 +15,7 @@ from ..common.world import Measurement
 
 
 class WaterGate(EventProcess):
-    def __init__(self, queues_dir, log_level=DEFAULT_LOG_LEVEL):
+    def __init__(self, queues_dir, log_level):
         super().__init__("[ПОЛИВ]", queues_dir, WATER_GATE, WATER_GATE, log_level)
 
     def handle(self, event):

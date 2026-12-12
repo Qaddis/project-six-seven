@@ -15,7 +15,7 @@ from .water_gate import read_checked
 
 
 class ClimateController(EventProcess):
-    def __init__(self, queues_dir, log_level=DEFAULT_LOG_LEVEL):
+    def __init__(self, queues_dir, log_level):
         super().__init__("[КЛИМАТ КОНТРОЛЬ]", queues_dir, CLIMATE, CLIMATE, log_level)
 
     def handle(self, event):
