@@ -1,7 +1,5 @@
 """Диспетчер полива"""
 
-from src.misc.config import DEFAULT_LOG_LEVEL
-
 from ..common.care import plan_water, soil_readiness
 from ..common.event_process import EventProcess
 from ..common.protocol import (

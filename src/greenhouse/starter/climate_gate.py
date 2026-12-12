@@ -1,7 +1,5 @@
 """Климат контроллер"""
 
-from src.misc.config import DEFAULT_LOG_LEVEL
-
 from ..common.care import fresh, plan_fan
 from ..common.event_process import EventProcess
 from ..common.protocol import (
