@@ -7,6 +7,13 @@ SIMULATOR = "simulator"
 SCENARIO_RUNNER = "scenario_runner"
 CONTROLLER = "controller"
 ARCHIVE = "archive"
+PROFILES = "profiles"
+SENSOR_GATE = "sensor_gate"
+WATER_GATE = "water_gate"
+CLIMATE = "climate"
+CARE_PLANNER = "care_planner"
+PASSPORT = "passport"
+
 MONITOR = SECURITY_MONITOR_QUEUE_NAME
 
 SNAPSHOT_REQUEST = "snapshot_request"
@@ -38,8 +45,20 @@ ARCHIVE_LIST = "archive_list"
 ARCHIVE_PUT = "archive_put"
 ARCHIVE_STORED = "archive_stored"
 ARCHIVE_REPLY = "archive_reply"
+PROFILE_COMMAND = "profile_command"
+PROFILE_RESULT = "profile_result"
+SAMPLE_CHECKED = "sample_checked"
+PLAN_PART = "plan_part"
+PASSPORT_BUILD = "passport_build"
+PASSPORT_DONE = "passport_done"
 
-CONTROLLER_REQUESTS = (PROFILE_LIST, PROFILE_ADD, PROFILE_REMOVE, CYCLE_START, IRRIGATION_REQUEST)
+CONTROLLER_REQUESTS = (
+    PROFILE_LIST,
+    PROFILE_ADD,
+    PROFILE_REMOVE,
+    CYCLE_START,
+    IRRIGATION_REQUEST,
+)
 
 
 def request_fields(data):
