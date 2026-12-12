@@ -6,7 +6,7 @@ from ..scenarios.fixtures import load_shift
 from .event_process import EventProcess
 from .protocol import (
     ACTION_OBSERVED, CARE_BEGIN, CARE_PLAN, CARE_RESULT, CARE_SAMPLE, CONTROLLER,
-    SCENARIO_RUNNER, SIMULATOR, SNAPSHOT_REQUEST, STATE_SNAPSHOT, UI, WORLD_DONE, WORLD_LOAD, WORLD_STEP,
+    SCENARIO_RUNNER, SIMULATOR, SNAPSHOT_REQUEST, STATE_SNAPSHOT, UI, WORLD_DONE, WORLD_LOAD, WORLD_STEP, SENSOR_GATE,
     request_fields,
 )
 from .world import World
@@ -24,7 +24,7 @@ class PendingCare:
 
 
 class Simulator(EventProcess):
-    sample_recipient = CONTROLLER
+    sample_recipient = SENSOR_GATE
 
     def __init__(self, queues_dir, log_level):
         super().__init__("[ТЕПЛИЦА]", queues_dir, SIMULATOR, SIMULATOR, log_level)
