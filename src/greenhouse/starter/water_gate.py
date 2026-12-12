@@ -55,7 +55,7 @@ def irrigation_part(profile, samples, tick, last_dose_tick, manual_litres, auto_
         soil_readiness,
     )
     if water is None:
-        return {"steps": "irrigation", "skip": "watering_not_needed"}
+        return {"step": "irrigation", "skip": "watering_not_needed"}
 
     litres, reason = water
     sample = samples.get("soil")
