@@ -10,17 +10,17 @@ def cycle_summary(profile_name, steps, water_l, cycle_id=None):
             if type(litres) in (int, float):
                 consumed += litres
 
-        summary = {
-            "profile_name": profile_name,
-            "steps": steps,
-            "water_l": water_l,
-            "consumed_l": consumed,
-        }
+    summary = {
+        "profile_name": profile_name,
+        "steps": steps,
+        "water_l": water_l,
+        "consumed_l": consumed,
+    }
 
-        if cycle_id is not None:
-            summary["cycle_id"] = cycle_id
+    if cycle_id is not None:
+        summary["cycle_id"] = cycle_id
 
-        return summary
+    return summary
 
 
 def cycle_refusal(profile, steps):
