@@ -59,11 +59,11 @@ class ProfileService(EventProcess):
             if len(self.results) > MAX_REMEMBERED:
                 self.results.pop(next(iter(self.results)))
 
-                self.emit(
-                    CONTROLLER,
-                    PROFILE_RESULT,
-                    {**fields, "command": command, **self.results[key]},
-                )
+        self.emit(
+            CONTROLLER,
+            PROFILE_RESULT,
+            {**fields, "command": command, **self.results[key]},
+        )
 
     def run(self):
         base, _ = load_shift()
