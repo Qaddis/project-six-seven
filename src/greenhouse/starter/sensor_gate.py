@@ -17,7 +17,7 @@ RANGES = {"soil": (0, 100), "temperature": (-25, 50)}
 
 
 class SensorGate(EventProcess):
-    def __init__(queues_dir, log_level):
+    def __init__(self, queues_dir, log_level):
         super().__init__("[ДАТЧИКИ]", queues_dir, SENSOR_GATE, SENSOR_GATE, log_level)
 
     def handle(self, event):
