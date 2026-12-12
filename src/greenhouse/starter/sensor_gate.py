@@ -34,7 +34,7 @@ class SensorGate(EventProcess):
         )
 
         checked = {
-            "channel": checked_sample(raw.get(channel), fields["tick"], channel)
+            channel: checked_sample(raw.get(channel), fields["tick"], channel)
             for channel in RANGES
         }
 
@@ -43,7 +43,7 @@ class SensorGate(EventProcess):
             "profile": data.get("profile"),
             "measurements": checked,
             "fan_on": data.get("fan_on"),
-            "last_dose_tick": data.get("las_does_tick"),
+            "last_dose_tick": data.get("last_dose_tick"),
             "manual_litres": data.get("manual_litres"),
             "auto_water": data.get("auto_water"),
         }
